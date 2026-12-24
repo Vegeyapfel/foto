@@ -18,18 +18,22 @@ button{font:inherit;font-weight:600;background:var(--gold);color:#1b1305;border:
 <ol><li>ZIP-Datei mit Rechtsklick „Alle extrahieren“.</li><li>Im Ordner „Fotoeditor starten“ doppelklicken.</li><li>Falls Windows warnt, weil das Programm nicht signiert ist: „Weitere Informationen“, dann „Trotzdem ausführen“.</li></ol></section>
 <section class="test"><h2>Android-App zum Ausprobieren</h2><p>Die Handy-App ist noch nicht fertig: Sie läuft teils langsam und manches fehlt noch. Du kannst sie gern schon testen. Zum richtigen Bearbeiten nimm am besten die Windows-Version.</p>
 <p><button class="zweit" data-d="android">Testversion für Android laden</button></p><p class="leise"><small>Handy mit 64 Bit · 47 MB. Die geladene APK-Datei antippen und, falls gefragt, dem Browser das Installieren erlauben.</small></p></section>
-<p class="leise"><small>Aufgebaut auf <a href="https://github.com/akhater/Argentum">Argentum</a> und <a href="https://github.com/CyberTimon/RapidRAW">RapidRAW</a>, verändert im Dezember 2026. Freie Software unter der AGPL-3.0, ohne Gewähr. <button class="text" data-d="quellcode">Quellcode dieser Version</button> (24 MB).</small></p></div>
+<p class="leise"><small>Aufgebaut auf <a href="https://github.com/akhater/Argentum">Argentum</a> und <a href="https://github.com/CyberTimon/RapidRAW">RapidRAW</a>, verändert im Dezember 2026. Freie Software unter der AGPL-3.0, ohne Gewähr. <button class="text" data-d="quellcode">Quellcode dieser Version</button> (24 MB). Beim Laden wird vermerkt, mit welchem Passwort welche Datei geladen wurde.</small></p></div>
 <noscript><p class="fehler">Bitte JavaScript einschalten, sonst lassen sich die Dateien nicht entschlüsseln.</p></noscript></main>
 <script>
-const S = {"salz":"nV6JwjMrsWApyn5hDI+USg==","runden":600000,"probe":"wiN1JRJfJzxkq8Jau1vxElL5IYAl67/RwDZHlvWV","dateien":{"windows":{"name":"Fotoeditor-Windows.zip","typ":"application/zip","pfad":"d/windows-d9b9cd65d6.bin","bytes":35634530},"android":{"name":"Fotoeditor-Android.apk","typ":"application/vnd.android.package-archive","pfad":"d/android-040425aa1c.bin","bytes":46543176},"quellcode":{"name":"Fotoeditor-Quellcode.zip","typ":"application/zip","pfad":"d/quellcode-3338da1890.bin","bytes":23642455}}}, $ = (i) => document.getElementById(i), bytes = (t) => Uint8Array.from(atob(t), (c) => c.charCodeAt(0));
-let schluessel;
+const S = {"salz":"01jzY7VItR4Z+Hceazf0Bw==","runden":600000,"personen":["Gc3hgXNYJyGdKW6TiChvrkEU36/Qqd3mxtcEio2MTODn+hS7W6A14oJWp8aBsZbWbO24WjYmSU7FVN9WVY9pq6YSUm/5GMw7AJPgYfZUWf3908pJoimcBsZq+hxQMCh24lY=","dC7l6Mm3j7GDfw8TtJB5WwJD0Nx/ia5yBvVFmNlMfqb5yYXVDA0xHasx3Maii1yezTjStaRld7l4abbWVWf36pwALpdaJf2qbu0IFe0FcA/Aa0paiU0Bjm7/D+cQta4SiQU="],"dateien":{"windows":{"name":"Fotoeditor-Windows.zip","typ":"application/zip","pfad":"d/windows-298973ae68.bin","bytes":35634530},"android":{"name":"Fotoeditor-Android.apk","typ":"application/vnd.android.package-archive","pfad":"d/android-3cf4346a33.bin","bytes":46543176},"quellcode":{"name":"Fotoeditor-Quellcode.zip","typ":"application/zip","pfad":"d/quellcode-e3bc8763ed.bin","bytes":23642455}}}, $ = (i) => document.getElementById(i), bytes = (t) => Uint8Array.from(atob(t), (c) => c.charCodeAt(0));
+let schluessel, wer;
+// Jede Person hat bei GitHub je Datei eine winzige eigene Zähldatei; sie zu laden erhöht deren Zähler.
+const zaehle = (was) => fetch(`https://github.com/Vegeyapfel/foto/releases/download/zaehler/${wer}-${was}.txt`, { mode: 'no-cors', cache: 'no-store' }).catch(() => {});
 const auf = (d, k) => crypto.subtle.decrypt({ name: 'AES-GCM', iv: d.subarray(0, 12) }, k, d.subarray(12));
 $('f').addEventListener('submit', async (e) => {
   e.preventDefault(); const b = e.target.querySelector('button'); b.disabled = true; $('falsch').hidden = true;
   try {
     const roh = await crypto.subtle.importKey('raw', new TextEncoder().encode($('p').value.trim().toLowerCase()), 'PBKDF2', false, ['deriveKey']);
     const k = await crypto.subtle.deriveKey({ name: 'PBKDF2', hash: 'SHA-256', salt: bytes(S.salz), iterations: S.runden }, roh, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
-    await auf(bytes(S.probe), k); schluessel = k; $('an').hidden = true; $('da').hidden = false; scrollTo(0, 0);
+    let ich; for (const p of S.personen) try { ich = JSON.parse(new TextDecoder().decode(await auf(bytes(p), k))); break; } catch {}
+    if (!ich) throw 0;
+    schluessel = await crypto.subtle.importKey('raw', bytes(ich.k), 'AES-GCM', false, ['decrypt']); wer = ich.id; $('an').hidden = true; $('da').hidden = false; scrollTo(0, 0);
   } catch { $('falsch').textContent = 'Das Passwort stimmt nicht.'; $('falsch').hidden = false; $('p').select(); }
   b.disabled = false;
 });
@@ -40,7 +44,7 @@ for (const b of document.querySelectorAll('[data-d]')) b.addEventListener('click
     const alles = new Uint8Array(d.bytes), l = r.body.getReader(); let n = 0;
     for (;;) { const { done, value } = await l.read(); if (done) break; alles.set(value, n); n += value.length; b.textContent = `Lädt … ${Math.floor((n / d.bytes) * 100)} %`; }
     if (n !== d.bytes) throw 0;
-    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([await auf(alles, schluessel)], { type: d.typ })); a.download = d.name; document.body.append(a); a.click(); a.remove();
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([await auf(alles, schluessel)], { type: d.typ })); a.download = d.name; document.body.append(a); a.click(); a.remove(); zaehle(b.dataset.d);
     setTimeout(() => URL.revokeObjectURL(a.href), 600000); b.textContent = t;
   } catch { b.textContent = 'Hat nicht geklappt, noch einmal versuchen'; }
   b.disabled = false;

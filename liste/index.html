@@ -1,0 +1,50 @@
+<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Wer hat geladen?</title>
+<style>
+:root{--bg:#161616;--flaeche:#202020;--rand:#3a3a3a;--text:#f0eeea;--leise:#aaa59c;--gold:#e0ab4c}
+*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.55 "Segoe UI",Roboto,system-ui,sans-serif}
+main{max-width:44rem;margin:0 auto;padding:clamp(2rem,8vh,6rem) 1.25rem 3rem}h1{font-weight:300;font-size:clamp(2rem,6vw,3rem);line-height:1.1;margin:0 0 1.5rem}
+h2{font-weight:500;font-size:1.25rem;margin:0 0 .4rem}p{margin:0 0 1rem}.leise,small{color:var(--leise)}form{max-width:22rem}label{display:block;margin:0 0 .3rem}
+input{width:100%;font:inherit;color:inherit;background:var(--flaeche);border:1px solid #6d6a64;border-radius:4px;padding:.7rem .8rem;margin-bottom:1.1rem}
+button{font:inherit;font-weight:600;background:var(--gold);color:#1b1305;border:0;border-radius:4px;padding:.75rem 1.4rem;cursor:pointer}button:hover{background:#edbd66}button:disabled{opacity:.75}:focus-visible{outline:2px solid var(--text);outline-offset:2px}
+.fehler{border-left:3px solid #e8775f;padding-left:.8rem}section{border-top:1px solid var(--rand);padding:1.3rem 0}ul{list-style:none;margin:0;padding:0}li{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 1.5rem;padding:.25rem 0}
+</style></head><body><main><h1>Wer hat geladen?</h1>
+<form id="f"><p class="fehler" role="alert" id="falsch" hidden></p><label for="p">Dein Passwort für diese Übersicht</label><input id="p" type="password" required autocomplete="current-password" autocapitalize="none"><button>Anzeigen</button></form>
+<div id="da" hidden><div id="personen" aria-live="polite"></div><p><button id="neu">Aktualisieren</button></p><p class="leise"><small id="stand"></small></p></div></main>
+<script>
+const S = {"salz":"01jzY7VItR4Z+Hceazf0Bw==","runden":600000,"namen":"qVbeIGL2Mc18gGbCSQr9TSASKTB8ODZubFZFmFCQeCbceEZEn0mzhVrdE8kjdON2Dx5HuJcUWWOHQwzf0BDXAmYZZJDjvTNQ0TwLS0ZLH4B18twYWFG3PeOnFUOkZ5gyS126R0kJkDGd4b5B2g=="}, $ = (i) => document.getElementById(i), bytes = (t) => Uint8Array.from(atob(t), (c) => c.charCodeAt(0));
+const WAS = { windows: 'Windows-Programm', android: 'Android-Testversion', quellcode: 'Quellcode' };
+const uhr = (t) => new Date(t).toLocaleString('de-DE', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
+let namen;
+const el = (n, t, k) => { const e = document.createElement(n); if (t) e.textContent = t; if (k) e.className = k; return e; };
+async function zeige() {
+  $('neu').disabled = true;
+  try {
+    const hole = (u) => fetch(u, { cache: 'no-store' });
+    const [a, v] = await Promise.all([hole('https://api.github.com/repos/Vegeyapfel/foto/releases/tags/zaehler'), hole('https://raw.githubusercontent.com/Vegeyapfel/foto/zaehler/verlauf.json').then((r) => (r.ok ? r.json() : {})).catch(() => ({}))]);
+    if (!a.ok) throw 0;
+    const zahl = Object.fromEntries((await a.json()).assets.map((x) => [x.name.replace('.txt', ''), x.download_count]));
+    $('personen').replaceChildren(...namen.map(({ name, id }) => {
+      const s = el('section'), l = el('ul'); s.append(el('h2', name));
+      for (const [k, was] of Object.entries(WAS)) {
+        const z = v[`${id}-${k}`] ?? [], n = Math.max(zahl[`${id}-${k}`] ?? 0, z.at(-1)?.[0] ?? 0); if (!n) continue;
+        const li = el('li'), neu = n > (z.at(-1)?.[0] ?? 0);
+        li.append(el('span', `${was}${n > 1 ? `, ${n}-mal` : ''}`), el('span', neu ? 'gerade erst' : `${n > 1 ? 'zuletzt ' : ''}bis ${uhr(z.at(-1)[1])} Uhr`, 'leise')); l.append(li);
+      }
+      s.append(l.children.length ? l : el('p', 'Noch nichts geladen.', 'leise')); return s;
+    }));
+    $('stand').textContent = `Abgerufen um ${new Date().toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })} Uhr. GitHub zählt etwas verzögert, und die Uhrzeit wird etwa stündlich festgehalten.`;
+  } catch { $('stand').textContent = 'Die Zahlen sind gerade nicht erreichbar. Bitte in ein paar Minuten noch einmal versuchen.'; }
+  $('neu').disabled = false;
+}
+$('neu').addEventListener('click', zeige);
+$('f').addEventListener('submit', async (e) => {
+  e.preventDefault(); const b = e.target.querySelector('button'); b.disabled = true; $('falsch').hidden = true;
+  try {
+    const roh = await crypto.subtle.importKey('raw', new TextEncoder().encode($('p').value.trim().toLowerCase()), 'PBKDF2', false, ['deriveKey']);
+    const k = await crypto.subtle.deriveKey({ name: 'PBKDF2', hash: 'SHA-256', salt: bytes(S.salz), iterations: S.runden }, roh, { name: 'AES-GCM', length: 256 }, false, ['decrypt']), d = bytes(S.namen);
+    namen = JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: d.subarray(0, 12) }, k, d.subarray(12))));
+    e.target.hidden = true; $('da').hidden = false; await zeige();
+  } catch { $('falsch').textContent = 'Das Passwort stimmt nicht.'; $('falsch').hidden = false; $('p').select(); }
+  b.disabled = false;
+});
+</script></body></html>

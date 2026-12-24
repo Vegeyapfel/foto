@@ -1,0 +1,23 @@
+# Haelt stuendlich fest, wann sich ein Zaehler geaendert hat (Zweig "zaehler", Datei verlauf.json).
+name: Zaehler
+on:
+  schedule: [{ cron: '23 * * * *' }]
+  workflow_dispatch:
+permissions: { contents: write, actions: write }
+concurrency: zaehler
+jobs:
+  zaehlen:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env: { GH_TOKEN: '${{ github.token }}', GH_REPO: '${{ github.repository }}' }
+    steps:
+      - run: |
+          gh api "repos/$GH_REPO/releases/tags/zaehler" --jq '[.assets[]|{k:(.name|sub("\\.txt$";"")),n:.download_count}]' > jetzt.json
+          gh api "repos/$GH_REPO/contents/verlauf.json?ref=zaehler" > datei.json
+          jq -r .content datei.json | base64 -d > alt.json
+          jq -S --slurpfile j jetzt.json --arg t "$(date -u +%Y-%m-%dT%H:%M:%SZ)" 'reduce $j[0][] as $x (.; if $x.n > ((.[$x.k] // [])[-1][0] // 0) then .[$x.k] = ((.[$x.k] // []) + [[$x.n, $t]]) else . end)' alt.json > neu.json
+          if ! cmp -s <(jq -S . alt.json) neu.json; then
+            gh api -X PUT "repos/$GH_REPO/contents/verlauf.json" -f message="Zaehler" -f branch=zaehler -f sha="$(jq -r .sha datei.json)" -f content="$(base64 -w0 neu.json)" --silent
+          fi
+          # Ohne Aenderungen am Projekt schaltet GitHub Zeitplaene nach 60 Tagen ab; das hier haelt ihn an.
+          gh api -X PUT "repos/$GH_REPO/actions/workflows/zaehler.yml/enable" --silent
