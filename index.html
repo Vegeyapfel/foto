@@ -1,4 +1,48 @@
-<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
-<title>Fotoeditor</title><meta http-equiv="refresh" content="0;url=https://broadband-literacy-monitors-two.trycloudflare.com/">
-<style>body{margin:0;background:#161616;color:#f0eeea;font:17px/1.55 "Segoe UI",Roboto,system-ui,sans-serif}main{max-width:36rem;margin:0 auto;padding:15vh 1.25rem}h1{font-weight:300}a{color:#e0ab4c}</style></head>
-<body><main><h1>Fotoeditor</h1><p>Du wirst zur Download-Seite weitergeleitet. Falls nichts passiert: <a href="https://broadband-literacy-monitors-two.trycloudflare.com/">hier weiter</a>.</p></main></body></html>
+<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Fotoeditor</title>
+<style>
+:root{--bg:#161616;--flaeche:#202020;--rand:#3a3a3a;--text:#f0eeea;--leise:#aaa59c;--gold:#e0ab4c}
+*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.55 "Segoe UI",Roboto,system-ui,sans-serif}
+main{max-width:56rem;margin:0 auto;padding:clamp(2rem,8vh,6rem) 1.25rem 3rem}h1{font-weight:300;font-size:clamp(2rem,6vw,3.2rem);line-height:1.1;margin:0 0 .6rem}
+h2{font-weight:500;font-size:1.15rem;margin:0 0 .2rem}p{margin:0 0 1rem;max-width:38rem}.leise,small{color:var(--leise)}a{color:var(--gold)}
+form{max-width:22rem;margin-top:2rem}label{display:block;margin:0 0 .3rem}input{width:100%;font:inherit;color:inherit;background:var(--flaeche);border:1px solid #6d6a64;border-radius:4px;padding:.7rem .8rem;margin-bottom:1.1rem}
+button{font:inherit;font-weight:600;background:var(--gold);color:#1b1305;border:0;border-radius:4px;padding:.75rem 1.4rem;cursor:pointer}button:hover{background:#edbd66}button:disabled{opacity:.75;cursor:default}:focus-visible{outline:2px solid var(--text);outline-offset:2px}
+.zweit{background:none;color:var(--gold);box-shadow:inset 0 0 0 1px var(--gold)}.zweit:hover{background:#2a2419}.text{background:none;color:var(--gold);font-weight:400;padding:0;text-decoration:underline}.text:hover{background:none}
+.fehler{border-left:3px solid #e8775f;padding-left:.8rem}section h2{font-size:1.5rem;margin-bottom:.4rem}img{display:block;width:100%;height:auto;border-radius:6px;margin:1.5rem 0}ol{padding-left:1.2rem;margin:0;color:var(--leise)}li{margin-bottom:.5rem}
+.test{border-top:1px solid var(--rand);padding-top:1.8rem;margin:3rem 0 2.5rem}.test h2{font-size:1.15rem}
+</style></head><body><main><h1>Fotoeditor</h1>
+<div id="an"><p>RAW-Fotos am Windows-PC bearbeiten. Zum Herunterladen brauchst du das Passwort, das du bekommen hast.</p>
+<form id="f"><p class="fehler" role="alert" id="falsch" hidden></p><label for="p">Passwort</label><input id="p" type="password" required autocomplete="off" autocapitalize="none"><button>Weiter</button></form></div>
+<div id="da" hidden><section><h2>Für Windows</h2><p>RAW-Fotos entwickeln, Farben abstimmen, Bereiche maskieren und fertig exportieren. Deine Bilder bleiben auf deinem PC: ohne Konto und ohne Cloud.</p>
+<p><button data-d="windows">Für Windows laden</button></p><p class="leise"><small>Windows 10 oder 11, 64 Bit · 36 MB</small></p>
+<img src="programm.jpg" width="1280" height="800" alt="Der Fotoeditor unter Windows: links die Vorgaben, in der Mitte das Foto, rechts die Farbregler">
+<ol><li>ZIP-Datei mit Rechtsklick „Alle extrahieren“.</li><li>Im Ordner „Fotoeditor starten“ doppelklicken.</li><li>Falls Windows warnt, weil das Programm nicht signiert ist: „Weitere Informationen“, dann „Trotzdem ausführen“.</li></ol></section>
+<section class="test"><h2>Android-App zum Ausprobieren</h2><p>Die Handy-App ist noch nicht fertig: Sie läuft teils langsam und manches fehlt noch. Du kannst sie gern schon testen. Zum richtigen Bearbeiten nimm am besten die Windows-Version.</p>
+<p><button class="zweit" data-d="android">Testversion für Android laden</button></p><p class="leise"><small>Handy mit 64 Bit · 47 MB. Die geladene APK-Datei antippen und, falls gefragt, dem Browser das Installieren erlauben.</small></p></section>
+<p class="leise"><small>Aufgebaut auf <a href="https://github.com/akhater/Argentum">Argentum</a> und <a href="https://github.com/CyberTimon/RapidRAW">RapidRAW</a>, verändert im Dezember 2026. Freie Software unter der AGPL-3.0, ohne Gewähr. <button class="text" data-d="quellcode">Quellcode dieser Version</button> (24 MB).</small></p></div>
+<noscript><p class="fehler">Bitte JavaScript einschalten, sonst lassen sich die Dateien nicht entschlüsseln.</p></noscript></main>
+<script>
+const S = {"salz":"nV6JwjMrsWApyn5hDI+USg==","runden":600000,"probe":"wiN1JRJfJzxkq8Jau1vxElL5IYAl67/RwDZHlvWV","dateien":{"windows":{"name":"Fotoeditor-Windows.zip","typ":"application/zip","pfad":"d/windows-d9b9cd65d6.bin","bytes":35634530},"android":{"name":"Fotoeditor-Android.apk","typ":"application/vnd.android.package-archive","pfad":"d/android-040425aa1c.bin","bytes":46543176},"quellcode":{"name":"Fotoeditor-Quellcode.zip","typ":"application/zip","pfad":"d/quellcode-3338da1890.bin","bytes":23642455}}}, $ = (i) => document.getElementById(i), bytes = (t) => Uint8Array.from(atob(t), (c) => c.charCodeAt(0));
+let schluessel;
+const auf = (d, k) => crypto.subtle.decrypt({ name: 'AES-GCM', iv: d.subarray(0, 12) }, k, d.subarray(12));
+$('f').addEventListener('submit', async (e) => {
+  e.preventDefault(); const b = e.target.querySelector('button'); b.disabled = true; $('falsch').hidden = true;
+  try {
+    const roh = await crypto.subtle.importKey('raw', new TextEncoder().encode($('p').value.trim().toLowerCase()), 'PBKDF2', false, ['deriveKey']);
+    const k = await crypto.subtle.deriveKey({ name: 'PBKDF2', hash: 'SHA-256', salt: bytes(S.salz), iterations: S.runden }, roh, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+    await auf(bytes(S.probe), k); schluessel = k; $('an').hidden = true; $('da').hidden = false; scrollTo(0, 0);
+  } catch { $('falsch').textContent = 'Das Passwort stimmt nicht.'; $('falsch').hidden = false; $('p').select(); }
+  b.disabled = false;
+});
+for (const b of document.querySelectorAll('[data-d]')) b.addEventListener('click', async () => {
+  const d = S.dateien[b.dataset.d], t = b.textContent; b.disabled = true;
+  try {
+    const r = await fetch(d.pfad); if (!r.ok) throw 0;
+    const alles = new Uint8Array(d.bytes), l = r.body.getReader(); let n = 0;
+    for (;;) { const { done, value } = await l.read(); if (done) break; alles.set(value, n); n += value.length; b.textContent = `Lädt … ${Math.floor((n / d.bytes) * 100)} %`; }
+    if (n !== d.bytes) throw 0;
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([await auf(alles, schluessel)], { type: d.typ })); a.download = d.name; document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 600000); b.textContent = t;
+  } catch { b.textContent = 'Hat nicht geklappt, noch einmal versuchen'; }
+  b.disabled = false;
+});
+</script></body></html>
