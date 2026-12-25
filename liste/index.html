@@ -11,7 +11,7 @@ button{font:inherit;font-weight:600;background:var(--gold);color:#1b1305;border:
 <form id="f"><p class="fehler" role="alert" id="falsch" hidden></p><label for="p">Dein Passwort für diese Übersicht</label><input id="p" type="password" required autocomplete="current-password" autocapitalize="none"><button>Anzeigen</button></form>
 <div id="da" hidden><div id="personen" aria-live="polite"></div><p><button id="neu">Aktualisieren</button></p><p class="leise"><small id="stand"></small></p></div></main>
 <script>
-const S = {"salz":"01jzY7VItR4Z+Hceazf0Bw==","runden":600000,"namen":"qVbeIGL2Mc18gGbCSQr9TSASKTB8ODZubFZFmFCQeCbceEZEn0mzhVrdE8kjdON2Dx5HuJcUWWOHQwzf0BDXAmYZZJDjvTNQ0TwLS0ZLH4B18twYWFG3PeOnFUOkZ5gyS126R0kJkDGd4b5B2g=="}, $ = (i) => document.getElementById(i), bytes = (t) => Uint8Array.from(atob(t), (c) => c.charCodeAt(0));
+const S = {"salz":"Gm959u/t1DUODAwCxbG3Sw==","runden":600000,"namen":"6GMVGetZmlh7WjGWW6GSwF9UQxJUTNV8k51KJbFkhtFh5NY9IgWm0/rJkIqzKERgkQlrQ2rPBMq3DZmCZUP+kdRpr9DJoW+hM+os8JDJJ4THIazcrCmm8rZ2Zg/9cYiX3kKs2UzFKrGTYIehgA=="}, $ = (i) => document.getElementById(i), bytes = (t) => Uint8Array.from(atob(t), (c) => c.charCodeAt(0));
 const WAS = { windows: 'Windows-Programm', android: 'Android-Testversion', quellcode: 'Quellcode' };
 const uhr = (t) => new Date(t).toLocaleString('de-DE', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
 let namen;
@@ -32,7 +32,7 @@ async function zeige() {
       }
       s.append(l.children.length ? l : el('p', 'Noch nichts geladen.', 'leise')); return s;
     }));
-    $('stand').textContent = `Abgerufen um ${new Date().toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })} Uhr. GitHub zählt etwas verzögert, und die Uhrzeit wird etwa stündlich festgehalten.`;
+    $('stand').textContent = `Abgerufen um ${new Date().toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })} Uhr. GitHub zählt etwas verzögert, und die Uhrzeit wird alle paar Stunden festgehalten.`;
   } catch { $('stand').textContent = 'Die Zahlen sind gerade nicht erreichbar. Bitte in ein paar Minuten noch einmal versuchen.'; }
   $('neu').disabled = false;
 }
